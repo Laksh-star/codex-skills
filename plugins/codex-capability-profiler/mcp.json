@@ -3,14 +3,7 @@
   "mcpServers": {
     "capability-practice": {
       "type": "streamable-http",
-      "url": "https://capability-profiler-practice.vercel.app/mcp",
-      "extensions": {
-        "com.openai": {
-          "auth": {
-            "type": "none"
-          }
-        }
-      }
+      "url": "https://capability-profiler-practice.vercel.app/mcp"
     }
   }
 }

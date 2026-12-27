@@ -49,7 +49,7 @@ def build(package, output):
     entry = {"url": "https://capability-profiler-practice.vercel.app/mcp", "extensions": {"com.openai": {"auth": {"type": "none"}}}}
     require(compat["mcpServers"] == "./.mcp.json", "Missing MCP reference")
     require(json.loads((package / ".mcp.json").read_text()) == {"mcpServers": {"capability-practice": entry}}, "Unexpected MCP config")
-    require(json.loads((package / "mcp.json").read_text())["mcpServers"] == {"capability-practice": {"type": "streamable-http", **entry}}, "Unexpected portable MCP config")
+    require(json.loads((package / "mcp.json").read_text())["mcpServers"] == {"capability-practice": {"type": "streamable-http", "url": entry["url"]}}, "Unexpected portable MCP config")
     # Submit exactly one format. Codex supports OpenAI auth extensions directly.
     allowed -= {"plugin.json", "mcp.json"}
     for key in ("displayName", "shortDescription"):
