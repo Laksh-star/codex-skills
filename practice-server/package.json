@@ -1,0 +1,1 @@
+{"name":"profiler-practice","version":"0.4.0","private":true,"type":"module","scripts":{"start":"node local.mjs","test":"node --test test.mjs"},"dependencies":{"@modelcontextprotocol/sdk":"^1.32.3","zod":"^4.6.7"}}

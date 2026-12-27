@@ -407,8 +407,20 @@ function buildReport(loaded, rubricData, options) {
     },
     coverage,
     capabilities,
+    practice: localPractice(capabilities),
     threads: displayThreads,
   };
+}
+
+// The report is entirely offline. Never derive a remote request from this selection.
+function localPractice(capabilities) {
+  const {version, challenges} = readJson(path.join(skillDir, "references", "practice.json"));
+  const signals = new Map(capabilities.map(item => [item.id, item]));
+  const weeks = challenges.filter(c => signals.has(c.area))
+    .sort((a, b) => signals.get(a.area).score - signals.get(b.area).score ||
+      signals.get(a.area).threadCount - signals.get(b.area).threadCount)
+    .slice(0, 4);
+  return { version, weeks, note: "Try one exercise each week. Fewer observed signals can reflect missing evidence. These offline self-checks do not change your profile." };
 }
 
 function classify(thread, capabilities) {
@@ -469,6 +481,14 @@ function renderMarkdown(report) {
     "| --- | --- | ---: | --- | ---: | --- |",
     ...report.capabilities.map((item) => `| ${escapeMarkdown(item.label)} | ${escapeMarkdown(item.mapping)} | ${item.score}/5 | ${item.level} | ${item.threadCount} (${item.threadPct}%) | ${item.confidence} |`),
     "",
+    ...(report.practice.weeks.length ? [
+      "## Offline practice", "", report.practice.note, "",
+      ...report.practice.weeks.flatMap((x, i) => [
+        `### Week ${i + 1} · ${x.topic}`, "", x.question, "",
+        ...Object.entries(x.choices).map(([key, text]) => `- ${key}. ${text}`),
+        "", `**Answer ${x.answer}.** ${x.why}`, ""
+      ])
+    ] : []),
     "## Latest Tasks",
     "",
     "| Updated | Task | Lifecycle | Capability signals |",
@@ -519,6 +539,7 @@ function renderHtml(report) {
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Codex Capability Profiler</title>
   <style>
@@ -613,6 +634,14 @@ function renderHtml(report) {
       </div>
       <h2 class="section">Capability matrix</h2>
       <table><thead><tr><th>Capability</th><th>Mapping</th><th>Score</th><th>Level</th><th>Signals</th><th>Confidence</th></tr></thead><tbody>${capabilityRows}</tbody></table>
+      ${report.practice.weeks.length ? `<h2 class="section">Offline practice</h2>
+      <p>${escapeHtml(report.practice.note)}</p>
+      <div class="overview-grid">${report.practice.weeks.map((x, i) => `
+        <article class="panel"><strong>Week ${i + 1} · ${escapeHtml(x.topic)}</strong>
+        <p>${escapeHtml(x.question)}</p>
+        <ol type="A">${Object.values(x.choices).map(choice => `<li>${escapeHtml(choice)}</li>`).join("")}</ol>
+        <details><summary style="cursor:pointer">Check answer</summary>
+        <p><strong>${x.answer}.</strong> ${escapeHtml(x.why)}</p></details></article>`).join("")}</div>` : ""}
     </section>
     <section id="thread-log" role="tabpanel" hidden>
       <div class="controls">

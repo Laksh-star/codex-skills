@@ -1,0 +1,135 @@
+{
+  "version": "1",
+  "challenges": [
+    {
+      "id": "handoff",
+      "area": "long_context_orchestration",
+      "topic": "Long-Context Orchestration",
+      "question": "A 60-page review is nearing the context limit. What should survive a handoff?",
+      "choices": {
+        "A": "Copy only the last reply",
+        "B": "Record decisions, unresolved questions and source locations",
+        "C": "Start again from memory"
+      },
+      "answer": "B",
+      "why": "A short checkpoint with source pointers lets the next session verify claims and resume unfinished work."
+    },
+    {
+      "id": "precedent",
+      "area": "memory_and_prior_context",
+      "topic": "Memory And Prior Context",
+      "question": "An old playbook conflicts with today's brief. Which instruction guides the first draft?",
+      "choices": {
+        "A": "Follow the current brief and flag the conflict",
+        "B": "Use the older playbook silently",
+        "C": "Merge incompatible requirements"
+      },
+      "answer": "A",
+      "why": "Fresh explicit instructions control the draft. Surface the discrepancy before changing shared guidance."
+    },
+    {
+      "id": "finish",
+      "area": "goal_and_stop_conditions",
+      "topic": "Goals And Stop Conditions",
+      "question": "A team wants a faster search page. Which acceptance test lets you stop?",
+      "choices": {
+        "A": "Stop after refactoring",
+        "B": "Stop when it feels fast",
+        "C": "Agree on a latency target and test it on a fixed dataset with correctness checks"
+      },
+      "answer": "C",
+      "why": "A repeatable threshold and correct results give the team a defensible completion test."
+    },
+    {
+      "id": "digest",
+      "area": "automation_operations",
+      "topic": "Automation Operations",
+      "question": "A daily digest failed halfway through delivery. How should the retry work?",
+      "choices": {
+        "A": "Resend every item",
+        "B": "Check delivery receipts and retry only missing items",
+        "C": "Skip the entire day"
+      },
+      "answer": "B",
+      "why": "Track a stable key for each item. Reconcile ambiguous deliveries before retrying to avoid duplicates."
+    },
+    {
+      "id": "split",
+      "area": "subagent_delegation",
+      "topic": "Subagent Delegation",
+      "question": "Two helpers will review one release. How should you divide the work?",
+      "choices": {
+        "A": "Have both rewrite the same files",
+        "B": "Accept the first reply",
+        "C": "Assign separate review areas and verify both findings against the build"
+      },
+      "answer": "C",
+      "why": "Independent scopes avoid collisions. A final integration check catches gaps between reviews."
+    },
+    {
+      "id": "browser",
+      "area": "browser_computer_workflows",
+      "topic": "Browser And Computer Workflows",
+      "question": "A demo form closes after Save. What demonstrates persistence?",
+      "choices": {
+        "A": "Reload and compare the saved record with the intended values",
+        "B": "Check the click event",
+        "C": "Look for the missing dialog"
+      },
+      "answer": "A",
+      "why": "A fresh read checks stored state. A closed dialog alone says little about the outcome."
+    },
+    {
+      "id": "connector",
+      "area": "mcp_tool_orchestration",
+      "topic": "MCP And Tool Orchestration",
+      "question": "A connector returns 50 records and a next cursor. How do you produce a full count?",
+      "choices": {
+        "A": "Count the first page",
+        "B": "Guess from the page size",
+        "C": "Follow the cursor to exhaustion and reconcile unique IDs"
+      },
+      "answer": "C",
+      "why": "Pagination and duplicate checks prevent a plausible partial result from becoming the total."
+    },
+    {
+      "id": "review",
+      "area": "rolling_task_history",
+      "topic": "Rolling Task History",
+      "question": "A weekly activity log mentions proposed and shipped changes. How should the recap read?",
+      "choices": {
+        "A": "List every proposal as shipped",
+        "B": "Separate proposals from completed items and cite receipts",
+        "C": "Use the newest title as the entire recap"
+      },
+      "answer": "B",
+      "why": "Evidence of execution distinguishes a plan from a completed change. Keep unresolved items visible."
+    },
+    {
+      "id": "publish",
+      "area": "external_action_safety",
+      "topic": "External Action Safety",
+      "question": "A teammate approved a draft for review only. What comes next?",
+      "choices": {
+        "A": "Publish now",
+        "B": "Schedule automatic delivery",
+        "C": "Keep the draft private and seek approval for the exact audience and content"
+      },
+      "answer": "C",
+      "why": "Review authority does not imply permission to distribute. After authorized delivery, retain a receipt."
+    },
+    {
+      "id": "repeat",
+      "area": "workflow_productization",
+      "topic": "Workflow Productization",
+      "question": "A manual audit has been repeated three times. Which first reusable version is easiest to verify?",
+      "choices": {
+        "A": "Define inputs and outputs and add a synthetic test with expected results",
+        "B": "Package the latest private dataset",
+        "C": "Automate all actions without tests"
+      },
+      "answer": "A",
+      "why": "A small reproducible fixture makes regressions visible without distributing real data."
+    }
+  ]
+}

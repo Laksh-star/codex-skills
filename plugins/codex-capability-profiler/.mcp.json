@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "capability-practice": {
+      "url": "https://capability-profiler-practice.vercel.app/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "none"
+          }
+        }
+      }
+    }
+  }
+}

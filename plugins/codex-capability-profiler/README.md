@@ -1,10 +1,16 @@
 # Codex Capability Profiler
 
-Version 0.3.0. An independent community plugin; not affiliated with or endorsed by OpenAI.
+Version 0.4.0. An independent community plugin; not affiliated with or endorsed by OpenAI.
 
 Understand recurring Codex workflows using evidence from local task history or a supplied export. Generate local HTML, Markdown, and JSON reports with ten heuristic capability areas, a searchable task log, archived tasks, and explicit source-coverage warnings.
 
 Requires **Node.js 22 or later**. `sqlite3` is optional for reading the local task database; without it, the report explains the reduced scope. No API key, account registration, hosted service, or network connection is required by the builder.
+
+## Practice with or without a connection
+
+Ask “Give me an online browser verification exercise.” Choose A, B or C for feedback. Online practice works without local history, a developer account or a desktop. The public [MCP endpoint](https://capability-profiler-practice.vercel.app/mcp) accepts a catalog request or a version, exercise ID and choice ID. The service can see which exercise you choose.
+
+For offline use, run the builder directly. Open the report and expand **Check answer** after choosing an option. The default plan picks four areas with fewer observed signals. Missing evidence can reflect task wording. Custom rubrics only get exercises for matching IDs. The plan is present in redacted reports too. Neither mode changes your scores.
 
 ## Start
 
@@ -44,11 +50,11 @@ Local Codex database formats may change. Cloud ChatGPT conversations absent from
 
 The bundled sample contains **24 synthetic tasks**, never personal history. A sample report can be built using `--input skills/codex-capability-profiler/assets/sample-threads.json`.
 
-Run `bash skills/codex-capability-profiler/scripts/smoke-test.sh` on a macOS/Linux development host. It checks fixture reports and privacy/source-handling regressions. This package has no MCP server, app connector, lifecycle hooks, or in-plugin commerce.
+Run `bash skills/codex-capability-profiler/scripts/smoke-test.sh` on a macOS/Linux development host. It checks fixture reports and privacy/source-handling regressions. The public practice service runs separately from the builder.
 
 The ZIP and portable manifest are release candidates. Local checks do not establish OpenAI directory acceptance.
 
-## Local task scope in 0.3.0
+## Local task scope in 0.4.0
 
 By default, the report excludes local threads marked as subagents in the database, including matching session-index entries. Report the separate count alongside coverage. Use `--include-subagents` for an audit of all local IDs. This includes automated checks as well as delegated tasks. Unmarked and index-only tasks remain in scope. Supplied JSON exports retain every row. Changing the scope resets the score comparison.
 

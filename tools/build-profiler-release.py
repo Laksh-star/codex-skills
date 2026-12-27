@@ -13,12 +13,12 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 ROOT_FILES = {
-    "plugin.json", ".codex-plugin/plugin.json", "LICENSE", "README.md",
+    "plugin.json", "mcp.json", ".mcp.json", ".codex-plugin/plugin.json", "LICENSE", "README.md",
     "PRIVACY.md", "TERMS.md", "SUPPORT.md", "assets/icon.svg", "assets/logo.svg",
 }
 DEV_FILES = {"assets/capability-profiler-dashboard.png"}
 SKILL_FILES = {
-    "SKILL.md", "agents/openai.yaml", "assets/sample-threads.json",
+    "SKILL.md", "references/practice.json", "agents/openai.yaml", "assets/sample-threads.json",
     "references/data-sources.md", "references/default-rubric.json",
     "scripts/build-capability-report.mjs", "scripts/smoke-test.sh",
     "scripts/test-release-behavior.mjs",
@@ -46,7 +46,12 @@ def build(package, output):
     require(extension["interface"] == compat["interface"], "Interface metadata disagrees")
     require(extension["onboardingSkill"] == compat["extensions"]["com.openai"]["onboardingSkill"], "Onboarding paths disagree")
     interface = extension["interface"]
-    require("screenshots" not in interface, "Skills-only submission must not declare screenshots")
+    entry = {"url": "https://capability-profiler-practice.vercel.app/mcp", "extensions": {"com.openai": {"auth": {"type": "none"}}}}
+    require(compat["mcpServers"] == "./.mcp.json", "Missing MCP reference")
+    require(json.loads((package / ".mcp.json").read_text()) == {"mcpServers": {"capability-practice": entry}}, "Unexpected MCP config")
+    require(json.loads((package / "mcp.json").read_text())["mcpServers"] == {"capability-practice": {"type": "streamable-http", **entry}}, "Unexpected portable MCP config")
+    # Submit exactly one format. Codex supports OpenAI auth extensions directly.
+    allowed -= {"plugin.json", "mcp.json"}
     for key in ("displayName", "shortDescription"):
         require(0 < len(interface[key]) <= 30, f"Invalid {key} length")
     for reference in [interface["logo"], interface["composerIcon"], extension["onboardingSkill"]]:

@@ -1,6 +1,6 @@
 # Capability Profiler privacy
 
-Version 0.3.0
+Version 0.4.0
 
 ## What the builder reads
 
@@ -13,6 +13,12 @@ Alternatively, it reads the task JSON file you supply. A task title may itself c
 The deterministic builder makes no network requests and has no developer telemetry, hosted database, account system, or automatic upload. Reports are written to the location you choose on the execution host, which may be your own computer or another configured execution environment.
 
 When you use the skill through ChatGPT or Codex, the host assistant may read source material, command output, or reports to answer your request. Those interactions remain subject to that platform's data practices and your workspace settings. This policy does not imply that using an assistant is offline.
+
+## Optional online practice
+
+The offline plan uses bundled exercises. It never initiates an MCP call. An MCP host may connect for tool discovery when enabled, even without a practice request. For fully offline use, run the builder directly.
+
+The public practice service hosted by Vercel receives MCP protocol metadata. Listing exercises takes no tool arguments. Checking an answer sends the public catalog version, exercise ID and option ID. These reveal the selected topic and answer. Do not send personal data. There is no report upload tool. The application does not log submissions, store profiles, set cookies or save progress. Invalid inputs still reach the host before rejection. Vercel may process connection details such as IP addresses, timestamps and request metadata under its [privacy policy](https://vercel.com/legal/privacy-policy). Host platform records follow their own retention policies.
 
 ## Reports and retention
 

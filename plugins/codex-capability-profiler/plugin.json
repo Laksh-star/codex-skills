@@ -1,7 +1,7 @@
 {
   "name": "codex-capability-profiler",
-  "version": "0.3.0",
-  "description": "Generate a private, evidence-labeled report of capability signals in local Codex task history or a supplied task export.",
+  "version": "0.4.0",
+  "description": "Practice ten Codex workflows with synthetic exercises or build a private capability report and offline plan on your computer.",
   "author": {
     "name": "Laksh-star",
     "url": "https://github.com/Laksh-star"
@@ -22,20 +22,21 @@
     "com.openai": {
       "interface": {
         "displayName": "Codex Capability Profiler",
-        "shortDescription": "Understand your Codex workflow",
-        "longDescription": "Create a local HTML, Markdown, and JSON report from Codex task history or a supplied task export. Inspect ten heuristic capability areas, archived tasks, classification gaps, and source coverage. Identified local subagent threads are counted separately by default. Task titles are used by default; request context is opt-in. Generate a separate redacted export for review before sharing. Requires Node.js 22 or later; SQLite is optional for local database access. Local state is not a stable API, and cloud conversations absent from it are outside scope. These are workflow signals, not billing metrics or a standardized expertise benchmark.",
+        "shortDescription": "Practice and profile workflows",
+        "longDescription": "Try ten public workflow exercises and get feedback on your choices without connecting task history. Online practice sends exercise and choice IDs to a public MCP service. On desktop, use Node.js 22+ to generate a private HTML, Markdown and JSON report with a four-week offline practice plan. Reports use local Codex task titles or a supplied export. Context is optional. Coverage varies and scores are heuristic. The builder never contacts the practice service.",
         "developerName": "Laksh-star",
         "category": "Productivity",
         "capabilities": [
           "Local analysis",
           "Private reports",
-          "Redacted export"
+          "Redacted export",
+          "Workflow practice"
         ],
         "websiteURL": "https://github.com/Laksh-star/codex-skills/blob/main/plugins/codex-capability-profiler/README.md",
         "defaultPrompt": [
-          "Profile my local Codex capability maturity.",
-          "Generate a redacted capability report.",
-          "Audit local task coverage and show the subagent count."
+          "Show me the online practice exercises.",
+          "Give me an online browser verification exercise.",
+          "Build my local profile and offline practice plan."
         ],
         "brandColor": "#087E8B",
         "logo": "./assets/logo.svg",
@@ -47,13 +48,13 @@
       "onboardingSkill": "./skills/codex-capability-profiler/SKILL.md",
       "review": {
         "prompts": [
-          "Use the bundled synthetic sample to generate a dashboard and summarize classification coverage.",
-          "Generate a separate redacted report from the bundled sample and explain what remains visible.",
-          "Audit my local Codex history and tell me how many marked subagent threads were excluded."
+          "List online practice exercises without reading my history.",
+          "Give me the online browser exercise and check choice A.",
+          "Use the bundled sample to generate a local dashboard and offline plan."
         ]
       },
       "publication": {
-        "release_notes": "Counts marked local subagent threads separately by default. Adds an opt-in full audit, resets comparisons when coverage changes and excludes future timestamps from recent activity."
+        "release_notes": "Adds ten synthetic exercises with optional online feedback and a four-week offline practice plan. Profile data stays out of practice requests."
       }
     }
   }

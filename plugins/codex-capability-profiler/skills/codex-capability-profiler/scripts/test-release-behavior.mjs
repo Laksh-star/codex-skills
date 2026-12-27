@@ -33,6 +33,17 @@ try {
     assert(!report(privateDir).threads.some(t => 'searchText' in t));
     assert.equal(report(privateDir).threads.find(t => t.id === markers[3]).capabilities.length, 0);
   });
+  check('offline plan uses only catalog data and prioritizes sparse signals', () => {
+    const { practice, capabilities } = report(privateDir);
+    assert.equal(practice.weeks.length, 4);
+    const sorted = capabilities.sort((a,b) => a.score-b.score || a.threadCount-b.threadCount);
+    assert.deepEqual(practice.weeks.map(x => x.area), sorted.slice(0,4).map(x => x.id));
+    for (const marker of markers) assert(!JSON.stringify(practice).includes(marker));
+    for (const ext of ['md','html']) {
+      const output = fs.readFileSync(path.join(privateDir, 'report.' + ext), 'utf8');
+      for (const exercise of practice.weeks) assert(output.includes(exercise.why));
+    }
+  });
   const contextDir = path.join(tmp, 'context');
   run(['--input', input, '--out', contextDir, '--include-context']);
   check('explicit context mode retains evidence and changes classification', () => {
