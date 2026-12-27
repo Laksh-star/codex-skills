@@ -14,7 +14,7 @@ python3 tools/build-profiler-release.py --out /your/release-output
 
 Extract the ZIP into an empty directory and rerun its smoke script. Use only the bundled sample in demos. Verify four offline exercises, answer disclosure and the thread log at 390 and 1440 pixels with no HTTP requests. Check the [live MCP service and review prompts](../../practice-server/README.md).
 
-The ZIP uses Codex format only. The source tree also includes portable metadata. The generic Agent Plugins 1.0.0 MCP schema disallows the per-server extensions required for OpenAI submission. Do not strip authentication metadata from the Codex ZIP.
+The default submission ZIP uses Codex format only. For desktop installs use the marketplace or build with --desktop in a different output directory. Desktop Codex reads portable mcp.json and rejects per-server extensions. The source tree also includes portable metadata. The generic Agent Plugins 1.0.0 MCP schema disallows the per-server extensions required for OpenAI submission. Do not strip authentication metadata from the Codex ZIP.
 
 ## Directory review still required
 

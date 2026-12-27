@@ -31,7 +31,7 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def build(package, output):
+def build(package, output, desktop=False):
     allowed = ROOT_FILES | {PREFIX + name for name in SKILL_FILES}
     files = {str(p.relative_to(package)) for p in package.rglob("*") if p.is_file()}
     require(files == allowed | DEV_FILES, f"Package allowlist mismatch: extra={files - allowed - DEV_FILES}, missing={(allowed | DEV_FILES) - files}")
@@ -51,7 +51,8 @@ def build(package, output):
     require(json.loads((package / ".mcp.json").read_text()) == {"mcpServers": {"capability-practice": entry}}, "Unexpected MCP config")
     require(json.loads((package / "mcp.json").read_text())["mcpServers"] == {"capability-practice": {"type": "streamable-http", "url": entry["url"]}}, "Unexpected portable MCP config")
     # Submit exactly one format. Codex supports OpenAI auth extensions directly.
-    allowed -= {"plugin.json", "mcp.json"}
+    if not desktop:
+        allowed -= {"plugin.json", "mcp.json"}
     for key in ("displayName", "shortDescription"):
         require(0 < len(interface[key]) <= 30, f"Invalid {key} length")
     for reference in [interface["logo"], interface["composerIcon"], extension["onboardingSkill"]]:
@@ -68,7 +69,8 @@ def build(package, output):
             data = (package / name).read_text()
             require("/Users/ln-mini" not in data, f"Local user path in package: {name}")
     output.mkdir(parents=True, exist_ok=True)
-    archive = output / f"{portable['name']}-{portable['version']}.zip"
+    suffix = "-desktop" if desktop else ""
+    archive = output / f"{portable['name']}-{portable['version']}{suffix}.zip"
     with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for name in sorted(allowed):
             info = zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
@@ -91,5 +93,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package", type=Path, default=Path(__file__).resolve().parents[1] / "plugins/codex-capability-profiler")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--desktop", action="store_true", help="Include portable desktop metadata. Use a separate output directory.")
     args = parser.parse_args()
-    build(args.package.resolve(), args.out.resolve())
+    build(args.package.resolve(), args.out.resolve(), args.desktop)
