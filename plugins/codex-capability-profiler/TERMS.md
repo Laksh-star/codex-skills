@@ -1,6 +1,6 @@
 # Codex Capability Profiler terms of use
 
-These terms cover version 0.4.0 of Codex Capability Profiler, an independent open-source plugin maintained by Laksh-star. The plugin is free. It has no purchases, subscriptions or developer account requirement. Your host application may have its own terms and charges.
+These terms cover version 0.4.1 of Codex Capability Profiler, an independent open-source plugin maintained by Laksh-star. The plugin is free. It has no purchases, subscriptions or developer account requirement. Your host application may have its own terms and charges.
 
 ## License
 

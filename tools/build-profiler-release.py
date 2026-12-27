@@ -45,6 +45,20 @@ def build(package, output, desktop=False):
     extension = portable["extensions"]["com.openai"]
     require(extension["interface"] == compat["interface"], "Interface metadata disagrees")
     require(extension["onboardingSkill"] == compat["extensions"]["com.openai"]["onboardingSkill"], "Onboarding paths disagree")
+    review = extension["review"]
+    require(review == compat["extensions"]["com.openai"]["review"], "Review metadata disagrees")
+    cases = review["test_cases"]
+    prompts = set()
+    for group, count in (("positive", 5), ("negative", 3)):
+        require(len(cases[group]) == count, f"Expected {count} {group} review cases")
+        for case in cases[group]:
+            fields = ["description", "prompt"]
+            if group == "positive":
+                fields.extend(["tools_triggered", "expected_behavior"])
+            for key in fields:
+                require(isinstance(case.get(key), str) and case[key].strip(), f"Missing review field {key}")
+            require(case["prompt"] not in prompts, "Duplicate review prompt")
+            prompts.add(case["prompt"])
     interface = extension["interface"]
     entry = {"url": "https://capability-profiler-practice.vercel.app/mcp", "extensions": {"com.openai": {"auth": {"type": "none"}}}}
     require(compat["mcpServers"] == "./.mcp.json", "Missing MCP reference")

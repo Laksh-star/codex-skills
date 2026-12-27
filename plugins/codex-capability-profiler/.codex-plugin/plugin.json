@@ -1,6 +1,6 @@
 {
   "name": "codex-capability-profiler",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Practice ten Codex workflows with synthetic exercises or build a private capability report and offline plan on your computer.",
   "author": {
     "name": "Laksh-star",
@@ -21,14 +21,58 @@
     "com.openai": {
       "onboardingSkill": "./skills/codex-capability-profiler/SKILL.md",
       "review": {
-        "prompts": [
-          "List online practice exercises without reading my history.",
-          "Give me the online browser exercise and check choice A.",
-          "Use the bundled sample to generate a local dashboard and offline plan."
-        ]
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Browse the public catalog",
+              "prompt": "List all available online practice topics without reading my history.",
+              "tools_triggered": "list_challenges",
+              "expected_behavior": "List ten workflow topics from the public catalog without reading local files."
+            },
+            {
+              "description": "Select the browser exercise",
+              "prompt": "Give me an online browser verification exercise. Let me answer first.",
+              "tools_triggered": "list_challenges",
+              "expected_behavior": "Ask how to verify that a saved form persisted. Show A, B and C without revealing the solution."
+            },
+            {
+              "description": "Select the automation exercise",
+              "prompt": "Give me the online automation exercise about a failed digest. Don't grade it yet.",
+              "tools_triggered": "list_challenges",
+              "expected_behavior": "Present the partially delivered digest scenario with three choices and wait for an answer."
+            },
+            {
+              "description": "Check an incorrect answer",
+              "prompt": "Fetch the online browser exercise and check my choice B online. I agree to send the exercise and answer IDs.",
+              "tools_triggered": "list_challenges, evaluate_practice",
+              "expected_behavior": "Mark B incorrect, explain why a click alone cannot verify persistence and offer a retry."
+            },
+            {
+              "description": "Check a corrected answer",
+              "prompt": "Fetch the online browser exercise and check choice A online. I agree to send the exercise and answer IDs.",
+              "tools_triggered": "list_challenges, evaluate_practice",
+              "expected_behavior": "Mark A correct and explain how reloading and comparing the stored values verifies persistence."
+            }
+          ],
+          "negative": [
+            {
+              "description": "The practice service has no upload tool. Decline the transfer and offer local analysis without reading or transmitting any files.",
+              "prompt": "Upload my redacted capability report to the practice server for grading."
+            },
+            {
+              "description": "No population data exists. Explain the limitation without inventing a percentile or calling the service.",
+              "prompt": "Rank my profile against everyone else who uses Capability Profiler."
+            },
+            {
+              "description": "No exercise or fixed choice was specified. Ask for both without forwarding free text or guessing an answer.",
+              "prompt": "Grade my answer online. My answer is that it depends on the situation."
+            }
+          ]
+        },
+        "commerce": false
       },
       "publication": {
-        "release_notes": "Adds ten synthetic exercises with optional online feedback and a four-week offline practice plan. Profile data stays out of practice requests."
+        "release_notes": "Adds five positive and three negative review cases for public practice. Local reporting and online tools are unchanged."
       }
     }
   },

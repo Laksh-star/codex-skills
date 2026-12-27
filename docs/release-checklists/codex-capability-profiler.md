@@ -1,4 +1,4 @@
-# Capability Profiler 0.4.0
+# Capability Profiler 0.4.1
 
 The directory rejected 0.3.0 as skills-only. This candidate offers independent online practice and optional local profiling. Confirm eligibility with the directory team.
 

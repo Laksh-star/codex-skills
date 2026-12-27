@@ -41,6 +41,6 @@ Task titles are bounded to 240 characters. Request context is used in classifica
 
 The classifier identifies feature-related workflow signals. It does not inspect every transcript turn and does not prove expertise. Scores are most useful as a longitudinal self-comparison, especially when paired with curated evidence and manual review.
 
-## Local task scope in 0.4.0
+## Local task scope in 0.4.1
 
 By default, the report excludes local threads marked as subagents in the database, including matching session-index entries. Report the separate count alongside coverage. Use `--include-subagents` for an audit of all local IDs. This includes automated checks as well as delegated tasks. Unmarked and index-only tasks remain in scope. Supplied JSON exports retain every row. Changing the scope resets the score comparison.
