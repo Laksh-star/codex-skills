@@ -51,3 +51,5 @@ The ZIP and portable manifest are release candidates. Local checks do not establ
 ## Local task scope in 0.3.0
 
 By default, the report excludes local threads marked as subagents in the database, including matching session-index entries. Report the separate count alongside coverage. Use `--include-subagents` for an audit of all local IDs. This includes automated checks as well as delegated tasks. Unmarked and index-only tasks remain in scope. Supplied JSON exports retain every row. Changing the scope resets the score comparison.
+
+[Terms of use](TERMS.md) · [Privacy](PRIVACY.md) · [Support](SUPPORT.md)

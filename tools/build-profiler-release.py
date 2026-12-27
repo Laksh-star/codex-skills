@@ -14,7 +14,7 @@ from xml.etree import ElementTree
 
 ROOT_FILES = {
     "plugin.json", ".codex-plugin/plugin.json", "LICENSE", "README.md",
-    "PRIVACY.md", "SUPPORT.md", "assets/icon.svg", "assets/logo.svg",
+    "PRIVACY.md", "TERMS.md", "SUPPORT.md", "assets/icon.svg", "assets/logo.svg",
 }
 DEV_FILES = {"assets/capability-profiler-dashboard.png"}
 SKILL_FILES = {

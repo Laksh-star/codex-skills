@@ -41,9 +41,20 @@
         "logo": "./assets/logo.svg",
         "composerIcon": "./assets/icon.svg",
         "supportURL": "https://github.com/Laksh-star/codex-skills/blob/main/plugins/codex-capability-profiler/SUPPORT.md",
-        "privacyPolicyURL": "https://github.com/Laksh-star/codex-skills/blob/main/plugins/codex-capability-profiler/PRIVACY.md"
+        "privacyPolicyURL": "https://github.com/Laksh-star/codex-skills/blob/main/plugins/codex-capability-profiler/PRIVACY.md",
+        "termsOfServiceURL": "https://github.com/Laksh-star/codex-skills/blob/main/plugins/codex-capability-profiler/TERMS.md"
       },
-      "onboardingSkill": "./skills/codex-capability-profiler/SKILL.md"
+      "onboardingSkill": "./skills/codex-capability-profiler/SKILL.md",
+      "review": {
+        "prompts": [
+          "Use the bundled synthetic sample to generate a dashboard and summarize classification coverage.",
+          "Generate a separate redacted report from the bundled sample and explain what remains visible.",
+          "Audit my local Codex history and tell me how many marked subagent threads were excluded."
+        ]
+      },
+      "publication": {
+        "release_notes": "Counts marked local subagent threads separately by default. Adds an opt-in full audit, resets comparisons when coverage changes and excludes future timestamps from recent activity."
+      }
     }
   }
 }

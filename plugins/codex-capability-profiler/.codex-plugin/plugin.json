@@ -39,7 +39,8 @@
     "logo": "./assets/logo.svg",
     "composerIcon": "./assets/icon.svg",
     "supportURL": "https://github.com/Laksh-star/codex-skills/blob/main/plugins/codex-capability-profiler/SUPPORT.md",
-    "privacyPolicyURL": "https://github.com/Laksh-star/codex-skills/blob/main/plugins/codex-capability-profiler/PRIVACY.md"
+    "privacyPolicyURL": "https://github.com/Laksh-star/codex-skills/blob/main/plugins/codex-capability-profiler/PRIVACY.md",
+    "termsOfServiceURL": "https://github.com/Laksh-star/codex-skills/blob/main/plugins/codex-capability-profiler/TERMS.md"
   },
   "extensions": {
     "com.openai": {
