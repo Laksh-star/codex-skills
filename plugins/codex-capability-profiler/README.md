@@ -1,6 +1,6 @@
 # Codex Capability Profiler
 
-Version 0.2.1. An independent community plugin; not affiliated with or endorsed by OpenAI.
+Version 0.3.0. An independent community plugin; not affiliated with or endorsed by OpenAI.
 
 Understand recurring Codex workflows using evidence from local task history or a supplied export. Generate local HTML, Markdown, and JSON reports with ten heuristic capability areas, a searchable task log, archived tasks, and explicit source-coverage warnings.
 
@@ -47,3 +47,7 @@ The bundled sample contains **24 synthetic tasks**, never personal history. A sa
 Run `bash skills/codex-capability-profiler/scripts/smoke-test.sh` on a macOS/Linux development host. It checks fixture reports and privacy/source-handling regressions. This package has no MCP server, app connector, lifecycle hooks, or in-plugin commerce.
 
 The ZIP and portable manifest are release candidates. Local checks do not establish OpenAI directory acceptance.
+
+## Local task scope in 0.3.0
+
+By default, the report excludes local threads marked as subagents in the database, including matching session-index entries. Report the separate count alongside coverage. Use `--include-subagents` for an audit of all local IDs. This includes automated checks as well as delegated tasks. Unmarked and index-only tasks remain in scope. Supplied JSON exports retain every row. Changing the scope resets the score comparison.

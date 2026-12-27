@@ -106,5 +106,32 @@ try {
     const before=fs.readFileSync(db);const dir=path.join(tmp,'sqlite-report');run(['--codex-home',home,'--out',dir]);
     assert.deepEqual(fs.readFileSync(db),before);const r=report(dir);assert.equal(r.summary.totalTasks,3);assert.equal(r.coverage.appDatabaseTasksRepresented,2);assert.equal(r.coverage.archivedTasks,1);assert.equal(r.meta.sourceScope,'local-sources');
   });
+  if (sqlite.status === 0) check('marked subagents stay excluded across both sources and audit mode resets trend', () => {
+    const home = path.join(tmp, 'sqlite-home');
+    const db = path.join(home, 'state_1.sqlite');
+    const sql = `alter table threads add column source text;
+      update threads set source='{"subagent":{"other":"guardian"}}' where id='both';
+      insert into threads values('child','delegate work',0,1700000002,'{"subagent":{"thread_spawn":{}}}');`;
+    assert.equal(spawnSync('sqlite3',[db,sql]).status,0);
+    const dir = path.join(tmp,'scoped');
+    const opts = ['--codex-home',home,'--out',dir];
+    run(opts);
+    assert.deepEqual(report(dir).threads.map(t=>t.id).sort(),['db-1','index-1']);
+    assert.equal(report(dir).coverage.identifiedSubagents,2);
+    run([...opts,'--include-subagents']);
+    assert.equal(report(dir).summary.totalTasks,4);
+    assert.equal(report(dir).summary.scoreDelta,null);
+    run([...opts,'--include-subagents']);
+    assert.equal(report(dir).summary.scoreDelta,0);
+    fs.unlinkSync(path.join(home,'session_index.jsonl'));
+    run([...opts,'--include-subagents']);
+    assert.equal(report(dir).summary.scoreDelta,null);
+  });
+  check('future timestamps cannot count as recent evidence', () => {
+    const src=path.join(tmp,'future.json'), dir=path.join(tmp,'future');
+    fs.writeFileSync(src,JSON.stringify([{title:'automation',updatedAt:'2099-01-01'}]));
+    run(['--input',src,'--out',dir]);
+    assert.equal(report(dir).capabilities.find(c=>c.id==='automation_operations').recentThreadCount,0);
+  });
   console.log(`${passed} release behavior checks passed.`);
 } finally { fs.rmSync(tmp,{recursive:true,force:true}); }

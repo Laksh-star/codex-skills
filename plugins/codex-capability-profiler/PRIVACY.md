@@ -1,10 +1,10 @@
 # Capability Profiler privacy
 
-Version 0.2.1 · 1 October 2026
+Version 0.3.0
 
 ## What the builder reads
 
-When asked to profile local history, the script reads task metadata from the newest local Codex state database and session index on the execution host. It queries task identifiers, names/titles, timestamps, and lifecycle fields in read-only mode. It does not read full conversation rollout files, credentials, browser history, email, or payment information.
+When asked to profile local history, the script reads task metadata from the newest local Codex state database and session index on the execution host. It queries task identifiers, names/titles, timestamps, source type, and lifecycle fields in read-only mode. It does not read full conversation rollout files, credentials, browser history, email, or payment information.
 
 Alternatively, it reads the task JSON file you supply. A task title may itself contain request text. Titles are bounded to 240 characters; optional request context is bounded to 1,600 characters. Context is used and retained only when `--include-context` is selected.
 

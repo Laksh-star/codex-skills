@@ -13,6 +13,7 @@ if (args.help) {
   process.exit(0);
 }
 
+if (args.input && args.includeSubagents) throw new Error("--include-subagents applies only to local history. Supplied exports include all rows.");
 const outDir = path.resolve(args.out || "codex-capability-report");
 const rubricPath = path.resolve(args.rubric || path.join(skillDir, "references", "default-rubric.json"));
 const rubric = readJson(rubricPath);
@@ -48,6 +49,7 @@ fs.writeFileSync(path.join(outDir, "report.html"), renderHtml(report));
 console.log(`Capability report written to ${outDir}`);
 console.log(`ID reconciliation: ${report.summary.totalTasks}/${report.coverage.expectedTasks} tasks`);
 console.log(`Source scope: ${report.meta.sourceScope}`);
+console.log(scopeNote(report));
 console.log(`Classified: ${report.summary.classifiedTasks}/${report.summary.totalTasks}`);
 console.log(`Average maturity signal: ${report.summary.averageScore}/5`);
 console.log(`Privacy mode: ${report.meta.redacted ? "redacted" : "private local"}`);
@@ -56,7 +58,8 @@ function parseArgs(argv) {
   const parsed = {};
   for (let index = 0; index < argv.length; index += 1) {
     const token = argv[index];
-    if (token === "--redacted") parsed.redacted = true;
+    if (token === "--include-subagents") parsed.includeSubagents = true;
+    else if (token === "--redacted") parsed.redacted = true;
     else if (token === "--include-context") parsed.includeContext = true;
     else if (token === "--help" || token === "-h") parsed.help = true;
     else if (["--out", "--input", "--rubric", "--codex-home", "--timezone"].includes(token)) {
@@ -81,6 +84,7 @@ Options:
   --codex-home <dir>    Override CODEX_HOME discovery
   --rubric <json>       Override the default capability rubric
   --redacted            Remove titles, IDs, paths, and request context
+  --include-subagents   Include automated and delegated local subagent threads
   --include-context     Classify using and retain bounded context (private output only)
   --timezone <zone>     Display timezone (default: system timezone)
   --help                Show this help`);
@@ -135,7 +139,16 @@ function loadLocalHistory(codexHome) {
   if (!appDatabasePath) warnings.push("No local task database found; only the session index is observable.");
   const sessionThreads = readSessionIndex(sessionIndexPath, warnings);
   if (!fs.existsSync(sessionIndexPath)) warnings.push("Session index unavailable; task names could not be cross-checked.");
+  const subagentIds = new Set([...appThreads.values()].filter(t => t.subagent).map(t => t.id));
   const ids = new Set([...appThreads.keys(), ...sessionThreads.keys()]);
+  if (!args.includeSubagents) {
+    for (const id of subagentIds) {
+      ids.delete(id);
+      appThreads.delete(id);
+      sessionThreads.delete(id);
+    }
+    if (!ids.size && subagentIds.size) throw new Error("Only subagent threads found. Use --include-subagents for a full audit.");
+  }
   const threads = [...ids].map((id, index) => mergeThread(id, appThreads.get(id), sessionThreads.get(id), index));
   if (!threads.length) {
     throw new Error(`No Codex tasks found under ${codexHome}. Use --input with a normalized JSON export.`);
@@ -145,6 +158,8 @@ function loadLocalHistory(codexHome) {
     expectedIds: ids,
     source: {
       mode: "local-codex",
+      taskScope: args.includeSubagents ? "all-local" : "exclude-marked-subagents",
+      subagentCount: subagentIds.size,
       label: "Local Codex history",
       scope: warnings.length ? "reduced-local" : "local-sources",
       warnings,
@@ -169,6 +184,12 @@ function findLatestSqlite(codexHome) {
     .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0] || null;
 }
 
+function isSubagent(source) {
+  if (source === "subagent") return true;
+  try { return Object.hasOwn(JSON.parse(source) ?? {}, "subagent"); }
+  catch { return false; }
+}
+
 function readSqliteThreads(databasePath, warnings) {
   try {
     const columns = querySqliteJson(databasePath, "pragma table_info(threads);");
@@ -176,6 +197,7 @@ function readSqliteThreads(databasePath, warnings) {
     if (!names.has("id")) throw new Error("threads table does not expose an id column");
     const select = [
       "id",
+      names.has("source") ? "source" : "null as source",
       names.has("name") ? "name" : "null as name",
       names.has("title") ? "title" : "null as title",
       names.has("recency_at_ms") ? "recency_at_ms" : "null as recency_at_ms",
@@ -190,6 +212,7 @@ function readSqliteThreads(databasePath, warnings) {
       const searchText = cleanText(row.title || row.name || title).slice(0, 1600);
       return [String(row.id), {
         id: String(row.id),
+        subagent: isSubagent(row.source),
         title,
         searchText,
         updatedAt: timestampToIso(row.recency_at_ms || row.updated_at_ms || row.updated_at),
@@ -300,6 +323,7 @@ function buildReport(loaded, rubricData, options) {
   const appRepresented = sorted.filter((thread) => thread.sources.includes("app_state_db")).length;
   const coverage = {
     complete: missingIds.length === 0 && appRepresented >= appExpected,
+    identifiedSubagents: loaded.source.subagentCount ?? null,
     expectedTasks: loaded.expectedIds.size,
     threadLogTasks: sorted.length,
     missingTasks: missingIds.length,
@@ -310,7 +334,7 @@ function buildReport(loaded, rubricData, options) {
   };
   const capabilities = rubricData.capabilities.map((capability) => {
     const matches = sorted.filter((thread) => thread.capabilities.includes(capability.id));
-    const recentMatches = matches.filter((thread) => now.getTime() - dateValue(thread.updatedAt) <= 90 * 86400000).length;
+    const recentMatches = matches.filter((thread) => dateValue(thread.updatedAt) <= now.getTime() && now.getTime() - dateValue(thread.updatedAt) <= 90 * 86400000).length;
     const pct = sorted.length ? round1((matches.length / sorted.length) * 100) : 0;
     const score = scoreCapability(matches.length, pct, recentMatches);
     return {
@@ -328,7 +352,11 @@ function buildReport(loaded, rubricData, options) {
     };
   });
   const averageScore = round1(capabilities.reduce((sum, item) => sum + item.score, 0) / Math.max(1, capabilities.length));
-  const comparable = options.previous?.meta?.rubricVersion === rubricData.version
+  const taskScope = loaded.source.taskScope ?? "supplied";
+  const comparable = options.previous?.meta?.taskScope === taskScope
+    && options.previous.meta.sourceScope === loaded.source.scope
+    && loaded.source.scope !== "reduced-local"
+    && options.previous?.meta?.rubricVersion === rubricData.version
     && options.previous?.meta?.sourceMode === loaded.source.mode
     && options.previous?.meta?.signalBasis === (options.includeContext ? "titles-and-context" : "titles")
     && options.previous?.meta?.redacted === options.redacted;
@@ -356,6 +384,7 @@ function buildReport(loaded, rubricData, options) {
     meta: {
       generatedAt: now.toISOString(),
       rubricVersion: rubricData.version,
+      taskScope,
       sourceMode: loaded.source.mode,
       sourceLabel: options.redacted ? "Redacted task source" : loaded.source.label,
       sourceScope: loaded.source.scope,
@@ -407,6 +436,12 @@ function round1(value) {
   return Math.round(Number(value || 0) * 10) / 10;
 }
 
+function scopeNote(report) {
+  if (report.meta.taskScope === "supplied") return "All supplied rows included.";
+  const action = report.meta.taskScope === "all-local" ? "included" : "excluded";
+  return `${report.coverage.identifiedSubagents} marked subagent threads ${action}. Unmarked tasks remain in scope.`;
+}
+
 function renderMarkdown(report) {
   const lines = [
     "# Codex Capability Maturity",
@@ -421,6 +456,7 @@ function renderMarkdown(report) {
     `- Tasks classified: ${report.summary.classifiedTasks}`,
     `- Tasks unclassified: ${report.summary.unclassifiedTasks}`,
     `- Coverage reconciliation: ${report.coverage.complete ? "complete" : "incomplete"} (${report.coverage.threadLogTasks}/${report.coverage.expectedTasks})`,
+    `- ${scopeNote(report)}`,
     `- Source scope: ${report.meta.sourceScope}`,
     ...report.meta.sourceWarnings.map((warning) => `- Source warning: ${warning}`),
     `- Archived tasks included: ${report.coverage.archivedTasks}`,
@@ -568,7 +604,7 @@ function renderHtml(report) {
       <div class="metric"><strong>${report.summary.unclassifiedTasks}</strong><span>Review queue</span></div>
       <div class="metric"><strong>${report.coverage.archivedTasks}</strong><span>Archived included</span></div>
     </section>
-    <section class="coverage"><strong>${report.meta.sourceWarnings.length ? "Reduced source coverage" : "Complete ID reconciliation"}</strong><span>${report.coverage.threadLogTasks} of ${report.coverage.expectedTasks} ingested task IDs are represented. ${escapeHtml(report.meta.sourceWarnings.join(" "))}</span></section>
+    <section class="coverage"><strong>${report.meta.sourceWarnings.length ? "Reduced source coverage" : "Complete ID reconciliation"}</strong><span>${report.coverage.threadLogTasks} of ${report.coverage.expectedTasks} in-scope task IDs are represented. ${scopeNote(report)} ${escapeHtml(report.meta.sourceWarnings.join(" "))}</span></section>
     <nav class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="true" aria-controls="overview">Overview</button><button class="tab" role="tab" aria-selected="false" aria-controls="thread-log">Thread Log</button></nav>
     <section id="overview" role="tabpanel">
       <div class="overview-grid">
